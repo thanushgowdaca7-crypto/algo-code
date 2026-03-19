@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AlgoCode Vision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink: #0f0f0f;
+    --paper: #f2f0eb;
+    --cream: #e4e1da;
+    --accent: #d94f1e;
+    --muted: #888580;
+    --code-bg: #111110;
+    --code-fg: #e8e5de;
+  }
+
+  body {
+    font-family: 'Space Mono', monospace;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    border-bottom: 2px solid var(--ink);
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--ink);
+    color: var(--paper);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-mark {
+    width: 34px; height: 34px;
+    background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: #fff;
+    flex-shrink: 0;
+  }
+  .logo-text {
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase;
+  }
+  .header-meta {
+    font-size: 9px; letter-spacing: 0.22em;
+    text-transform: uppercase; opacity: 0.38;
+  }
+
+  /* ── Layout ── */
+  .main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: calc(100vh - 63px);
+  }
+
+  /* ── Left panel ── */
+  .left-panel {
+    border-right: 2px solid var(--ink);
+    padding: 28px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .section-label {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: var(--ink); opacity: 0.1;
+  }
+
+  .card {
+    background: #fff;
+    border: 2px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--ink);
+    padding: 20px;
+  }
+
+  /* ── Upload zone ── */
+  #uploadZone {
+    border: 2px dashed rgba(15,15,15,0.3);
+    padding: 44px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, border-style 0.15s;
+    background: var(--paper);
+    position: relative;
+  }
+  #uploadZone:hover,
+  #uploadZone.dragover {
+    background: var(--cream);
+    border-color: var(--ink);
+    border-style: solid;
+  }
+  #uploadZone input[type=file] {
+    position: absolute; inset: 0;
+    opacity: 0; cursor: pointer;
+    width: 100%; height: 100%;
+    font-size: 0;
+  }
+  .upload-icon {
+    width: 48px; height: 48px;
+    background: var(--ink);
+    margin: 0 auto 16px;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s;
+  }
+  #uploadZone:hover .upload-icon { background: var(--accent); }
+  .upload-title {
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .upload-sub {
+    font-size: 9px; color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  #preview {
+    width: 100%;
+    aspect-ratio: 16/10;
+    object-fit: contain;
+    background: var(--paper);
+    display: none;
+    border: 1px solid var(--cream);
+  }
+
+  .card-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0;
+  }
+
+  .reset-btn {
+    background: none; border: none; cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--muted);
+    text-decoration: underline; padding: 0;
+    display: none;
+  }
+  .reset-btn:hover { color: var(--accent); }
+
+  /* ── Language picker ── */
+  .lang-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 7px;
+  }
+  .lang-btn {
+    border: 2px solid transparent;
+    background: var(--paper);
+    padding: 9px 4px 8px;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.04em;
+    text-align: center;
+    transition: all 0.1s;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 4px;
+    color: var(--ink);
+    line-height: 1;
+  }
+  .lang-btn .icon { font-size: 16px; }
+  .lang-btn .icon-text { font-size: 11px; font-weight: 700; }
+  .lang-btn:hover { border-color: var(--ink); background: var(--cream); }
+  .lang-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    box-shadow: 3px 3px 0 var(--accent);
+  }
+
+  /* ── Generate button ── */
+  .gen-btn {
+    width: 100%;
+    padding: 17px;
+    background: var(--ink);
+    color: var(--paper);
+    border: 2px solid var(--ink);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    cursor: pointer;
+    display: flex; align-items: center;
+    justify-content: center; gap: 10px;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: 5px 5px 0 var(--accent);
+  }
+  .gen-btn:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 7px 7px 0 var(--accent);
+  }
+  .gen-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 var(--accent);
+  }
+  .gen-btn:disabled {
+    opacity: 0.3; cursor: not-allowed; box-shadow: none;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spin { animation: spin 1s linear infinite; }
+
+  /* ── Right panel ── */
+  .right-panel {
+    background: var(--code-bg);
+    color: var(--code-fg);
+    display: flex;
+    flex-direction: column;
+    position: sticky;
+    top: 63px;
+    height: calc(100vh - 63px);
+  }
+
+  .output-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    display: flex; align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .output-label {
+    font-size: 9px; letter-spacing: 0.22em;
+    text-transform: uppercase; opacity: 0.38;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .pulse-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%; background: var(--accent);
+    animation: pulse-anim 2s ease-in-out infinite;
+  }
+  @keyframes pulse-anim { 0%,100%{opacity:1} 50%{opacity:0.25} }
+
+  .copy-btn {
+    background: none;
+    border: 1px solid rgba(255,255,255,0.14);
+    color: rgba(255,255,255,0.45);
+    padding: 5px 14px; cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    font-size: 9px; letter-spacing: 0.16em;
+    text-transform: uppercase;
+    transition: all 0.15s;
+    display: none;
+  }
+  .copy-btn:hover { border-color: rgba(255,255,255,0.38); color: rgba(255,255,255,0.88); }
+  .copy-btn.copied { border-color: #4ade80; color: #4ade80; }
+
+  .output-body {
+    flex: 1;
+    padding: 24px 20px;
+    overflow-y: auto;
+    font-size: 12px;
+    line-height: 1.8;
+    font-family: 'Space Mono', monospace;
+  }
+  .output-body::-webkit-scrollbar { width: 4px; }
+  .output-body::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+  .output-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 2px; }
+
+  pre { white-space: pre-wrap; word-break: break-word; }
+
+  .empty-state, .loading-state, .error-state {
+    height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 14px;
+  }
+  .empty-state { opacity: 0.16; }
+  .empty-state svg { width: 42px; height: 42px; }
+  .empty-state p {
+    font-size: 9px; letter-spacing: 0.22em;
+    text-transform: uppercase; text-align: center; line-height: 2;
+  }
+
+  .loading-state { opacity: 0.45; }
+  .progress-bar {
+    width: 100px; height: 2px;
+    background: rgba(255,255,255,0.08); overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%; width: 40%;
+    background: var(--code-fg);
+    animation: scan 1s linear infinite;
+  }
+  @keyframes scan { 0%{transform:translateX(-250%)} 100%{transform:translateX(350%)} }
+  .loading-state p {
+    font-size: 9px; letter-spacing: 0.25em; text-transform: uppercase;
+  }
+
+  .error-state { color: #f87171; opacity: 0.8; }
+  .error-state svg { width: 30px; height: 30px; }
+  .error-state p { font-size: 11px; text-align: center; max-width: 230px; line-height: 1.7; }
+
+  .footer-bar {
+    padding: 10px 20px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-shrink: 0;
+  }
+  .status {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 8px; letter-spacing: 0.2em;
+    text-transform: uppercase; opacity: 0.28;
+  }
+  .status-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: #4ade80;
+    animation: pulse-anim 2.5s ease-in-out infinite;
+  }
+
+  /* ── Mobile ── */
+  @media (max-width: 700px) {
+    .main { grid-template-columns: 1fr; }
+    .right-panel { position: static; height: auto; min-height: 420px; }
+    .header-meta { display: none; }
+    .lang-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-mark">⌁</div>
+    <div class="logo-text">AlgoCode Vision</div>
+  </div>
+  <div class="header-meta">Vision-to-Code Pipeline &nbsp;·&nbsp; v2.0</div>
+</div>
+
+<div class="main">
+
+  <!-- ════ LEFT PANEL ════ -->
+  <div class="left-panel">
+
+    <!-- Input -->
+    <div class="card">
+      <div class="card-topbar">
+        <div class="section-label" style="margin-bottom:0;flex:1">01 · Input Source</div>
+        <button class="reset-btn" id="resetBtn" onclick="resetAll()">↺ Reset</button>
+      </div>
+      <div style="height:14px"></div>
+
+      <div id="uploadZone">
+        <input type="file" accept="image/*" id="fileInput" onchange="handleFile(event)">
+        <div class="upload-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 16 12 12 8 16"/>
+            <line x1="12" y1="12" x2="12" y2="21"/>
+            <path d="M20.39 18.39A5 5 0 0018 9h-1.26A8 8 0 103 16.3"/>
+          </svg>
+        </div>
+        <p class="upload-title">Drop algorithm image here</p>
+        <p class="upload-sub">Flowcharts · Diagrams · Pseudocode · Handwritten logic</p>
+      </div>
+
+      <img id="preview" referrerpolicy="no-referrer" alt="Preview">
+    </div>
+
+    <!-- Language -->
+    <div class="card">
+      <div class="section-label">02 · Target Language</div>
+      <div class="lang-grid">
+        <button class="lang-btn active" data-lang="Python" onclick="selectLang(this)">
+          <span class="icon">🐍</span>Python
+        </button>
+        <button class="lang-btn" data-lang="JavaScript" onclick="selectLang(this)">
+          <span class="icon-text">JS</span>JavaScript
+        </button>
+        <button class="lang-btn" data-lang="TypeScript" onclick="selectLang(this)">
+          <span class="icon-text">TS</span>TypeScript
+        </button>
+        <button class="lang-btn" data-lang="Java" onclick="selectLang(this)">
+          <span class="icon">☕</span>Java
+        </button>
+        <button class="lang-btn" data-lang="C++" onclick="selectLang(this)">
+          <span class="icon-text">C++</span>C++
+        </button>
+        <button class="lang-btn" data-lang="C#" onclick="selectLang(this)">
+          <span class="icon-text">C#</span>C Sharp
+        </button>
+        <button class="lang-btn" data-lang="Go" onclick="selectLang(this)">
+          <span class="icon-text">Go</span>Golang
+        </button>
+        <button class="lang-btn" data-lang="Rust" onclick="selectLang(this)">
+          <span class="icon">🦀</span>Rust
+        </button>
+      </div>
+    </div>
+
+    <!-- Generate -->
+    <button class="gen-btn" id="genBtn" disabled onclick="generateCode()">
+      <svg id="genIcon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="16 18 22 12 16 6"/>
+        <polyline points="8 6 2 12 8 18"/>
+      </svg>
+      <span id="genLabel">Generate Code</span>
+    </button>
+
+  </div>
+
+  <!-- ════ RIGHT PANEL ════ -->
+  <div class="right-panel">
+    <div class="output-header">
+      <div class="output-label">
+        <div class="pulse-dot"></div>
+        Generated Output
+      </div>
+      <button class="copy-btn" id="copyBtn" onclick="copyCode()">Copy Code</button>
+    </div>
+
+    <div class="output-body" id="outputBody">
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+        <p>Awaiting input image<br>to begin conversion</p>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <div class="status"><div class="status-dot"></div>System Ready</div>
+      <div class="status">© 2026 AlgoCode Vision</div>
+    </div>
+  </div>
+
+</div>
+
+<script src="config.js"></script>
+<script>
+  let imageData = null;
+  let mimeType = '';
+  let selectedLang = 'Python';
+  let generatedCode = '';
+
+  // ── Drag & drop ──
+  const zone = document.getElementById('uploadZone');
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+  zone.addEventListener('drop', e => {
+    e.preventDefault();
+    zone.classList.remove('dragover');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) loadFile(file);
+  });
+
+  function handleFile(e) {
+    const file = e.target.files[0];
+    if (file) loadFile(file);
+  }
+
+  function loadFile(file) {
+    mimeType = file.type;
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      imageData = reader.result;
+      document.getElementById('uploadZone').style.display = 'none';
+      const preview = document.getElementById('preview');
+      preview.src = imageData;
+      preview.style.display = 'block';
+      document.getElementById('resetBtn').style.display = 'block';
+      document.getElementById('genBtn').disabled = false;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function selectLang(btn) {
+    document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    selectedLang = btn.dataset.lang;
+  }
+
+  function resetAll() {
+    imageData = null; mimeType = ''; generatedCode = '';
+    document.getElementById('uploadZone').style.display = 'block';
+    const preview = document.getElementById('preview');
+    preview.style.display = 'none'; preview.src = '';
+    document.getElementById('resetBtn').style.display = 'none';
+    document.getElementById('genBtn').disabled = true;
+    document.getElementById('copyBtn').style.display = 'none';
+    document.getElementById('fileInput').value = '';
+    showEmpty();
+  }
+
+  function showEmpty() {
+    document.getElementById('outputBody').innerHTML = `
+      <div class="empty-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="3" width="20" height="14" rx="2"/>
+          <line x1="8" y1="21" x2="16" y2="21"/>
+          <line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+        <p>Awaiting input image<br>to begin conversion</p>
+      </div>`;
+  }
+
+  function showLoading() {
+    document.getElementById('outputBody').innerHTML = `
+      <div class="loading-state">
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+        <p>Analyzing Vision Data…</p>
+      </div>`;
+  }
+
+  function showError(msg) {
+    document.getElementById('outputBody').innerHTML = `
+      <div class="error-state">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <line x1="12" y1="8" x2="12" y2="12"/>
+          <line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+        <p>${msg}</p>
+      </div>`;
+  }
+
+  function showCode(code) {
+    const body = document.getElementById('outputBody');
+    body.innerHTML = `<pre><code id="codeOut"></code></pre>`;
+    document.getElementById('codeOut').textContent = code;
+    document.getElementById('copyBtn').style.display = 'block';
+  }
+
+  function copyCode() {
+    if (!generatedCode) return;
+    navigator.clipboard.writeText(generatedCode).then(() => {
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = '✓ Copied';
+      btn.classList.add('copied');
+      setTimeout(() => { btn.textContent = 'Copy Code'; btn.classList.remove('copied'); }, 2000);
+    });
+  }
+
+  async function generateCode() {
+    if (!imageData) return;
+    const btn = document.getElementById('genBtn');
+    const icon = document.getElementById('genIcon');
+    const label = document.getElementById('genLabel');
+
+    btn.disabled = true;
+    icon.classList.add('spin');
+    label.textContent = 'Generating…';
+    document.getElementById('copyBtn').style.display = 'none';
+    document.getElementById('outputBody').innerHTML = `
+      <div class="loading-state">
+        <div class="progress-bar"><div class="progress-fill"></div></div>
+        <p>Sending to Google Gemini…</p>
+      </div>`;
+
+    try {
+      if (!API_KEY || API_KEY === 'PASTE_YOUR_GEMINI_API_KEY_HERE') {
+        throw new Error('Please add your Gemini API key in config.js');
+      }
+
+      const base64 = imageData.split(',')[1];
+
+      const resp = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + API_KEY, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                {
+                  inlineData: {
+                    mimeType: mimeType,
+                    data: base64
+                  }
+                },
+                {
+                  text: 'You are a precise code generator. Look at this image carefully. It contains an algorithm, flowchart, pseudocode, or handwritten logic. Identify every step, branch, loop, variable, input, output, and edge case. Then output a complete, runnable ' + selectedLang + ' program that implements exactly what the image shows. Output ONLY raw ' + selectedLang + ' source code. NO comments, NO explanations, NO markdown, NO backticks, NO code fences. NO text before or after the code. Code must run as-is with zero modifications.'
+                }
+              ]
+            }
+          ],
+          generationConfig: {
+            temperature: 0.2,
+            maxOutputTokens: 4096
+          }
+        })
+      });
+
+      const data = await resp.json();
+      if (!resp.ok) {
+        const errMsg = data.error?.message || data.error?.status || JSON.stringify(data);
+        throw new Error(errMsg);
+      }
+
+      let code = (data.candidates || []).map(c => c.content?.parts?.map(p => p.text).join('') || '').join('');
+      code = code.replace(/^```[\w]*\n?/gm, '').replace(/\n?```$/gm, '');
+      code = code.trim();
+      if (!code) throw new Error('Empty response from Gemini');
+
+      generatedCode = code;
+      showCode(code);
+    } catch (err) {
+      console.error('AlgoCode Error:', err);
+      showError(err.message || 'Conversion failed. Try a clearer image of an algorithm or flowchart.');
+    } finally {
+      btn.disabled = false;
+      icon.classList.remove('spin');
+      label.textContent = 'Generate Code';
+      if (!imageData) btn.disabled = true;
+    }
+  }
+</script>
+</body>
+</html>
